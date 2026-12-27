@@ -194,7 +194,7 @@
     '        angle = layer * <span class="str">0.618</span> * math.pi',
     '        open_factor = min(<span class="str">1.0</span>, t / <span class="str">6.5</span>)',
     '        render_ascii_depth(layer, open_factor)',
-    '    <span class="kw">return</span> <span class="str">"для тебя 🌸"</span>'
+    '    <span class="kw">return</span> <span class="str">"для тебя"</span>'
   ];
 
   var heartCodeLines = [
@@ -204,7 +204,7 @@
     '    y = <span class="str">13</span>*cos(u) - <span class="str">5</span>*cos(<span class="str">2</span>*u) - <span class="str">2</span>*cos(<span class="str">3</span>*u)',
     '    pulse = <span class="str">1.0</span> + <span class="str">0.08</span> * math.sin(t * <span class="str">4.2</span>)',
     '    draw_text_inside(<span class="str">"ЛЮБЛЮ ТЕБЯ"</span>)',
-    '    <span class="kw">return</span> <span class="str">"❤️"</span>'
+    '    <span class="kw">return</span> <span class="str">"love"</span>'
   ];
 
   var rosePts = [];
@@ -260,7 +260,7 @@
   }
 
   var heartPts = [];
-  var charsHeart = ['*', '+', '#', '@', '♥'];
+  var charsHeart = ['*', '+', '#', '@', '*'];
   for (var i = 0; i < 42; i++) {
     var tVal = (i / 42) * Math.PI * 2;
     var hx = 16 * Math.pow(Math.sin(tVal), 3);
@@ -365,13 +365,13 @@
       headerText.textContent = 'для тебя:';
       termTitle.textContent = 'bloom.py — main()';
       var lineCount = Math.min(roseCodeLines.length, Math.floor(elapsed * 1.4) + 1);
-      termBody.innerHTML = roseCodeLines.slice(0, lineCount).join('\n');
+      termBody.innerHTML = roseCodeLines.slice(0, lineCount).join('<br>');
     } else {
       headerText.textContent = 'люблю тебя ❤️';
       termTitle.textContent = 'heart.py — love()';
       var hElapsed = elapsed - 10.5;
       var hCount = Math.min(heartCodeLines.length, Math.max(1, Math.floor(hElapsed * 1.6) + 1));
-      termBody.innerHTML = heartCodeLines.slice(0, hCount).join('\n');
+      termBody.innerHTML = heartCodeLines.slice(0, hCount).join('<br>');
     }
 
     var rotY = elapsed * 0.65;
