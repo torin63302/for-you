@@ -207,7 +207,6 @@
     '    <span class="kw">return</span> <span class="str">"❤️"</span>'
   ];
 
-  // Генерация 3D точек розы (39 лепестков, 6 ярусов)
   var rosePts = [];
   var layers = [
     { count: 4, rBase: 0.16, hBase: 0.42, tiltMax: 0.35, color: '#ff85a2' },
@@ -247,7 +246,7 @@
       }
     }
   }
-  // Стебель и листья
+
   for (var s = 0; s < 26; s++) {
     var sn = s / 25;
     rosePts.push({
@@ -260,7 +259,6 @@
     });
   }
 
-  // Генерация 3D точек сердца
   var heartPts = [];
   var charsHeart = ['*', '+', '#', '@', '♥'];
   for (var i = 0; i < 42; i++) {
@@ -287,7 +285,6 @@
     }
   }
 
-  // Пиксельная матрица для надписи "ЛЮБЛЮ ТЕБЯ"
   var fontMap = {
     'Л': ['00111','01001','01001','01001','10001'],
     'Ю': ['10010','10101','11101','10101','10010'],
@@ -354,9 +351,6 @@
     var cy = H * 0.48;
     var scaleBase = Math.min(W, H) * 0.43;
 
-    // Фаза 1: 0..9.5 сек — распускающаяся роза
-    // Фаза 2: 9.5..11.5 сек — плавный переход в сердце
-    // Фаза 3: 11.5+ сек — пульсирующее сердце и надпись "ЛЮБЛЮ ТЕБЯ"
     var morph = 0;
     if (elapsed > 9.5) {
       morph = Math.min(1, (elapsed - 9.5) / 2.0);
@@ -371,15 +365,13 @@
       headerText.textContent = 'для тебя:';
       termTitle.textContent = 'bloom.py — main()';
       var lineCount = Math.min(roseCodeLines.length, Math.floor(elapsed * 1.4) + 1);
-      termBody.innerHTML = roseCodeLines.slice(0, lineCount).join('
-');
+      termBody.innerHTML = roseCodeLines.slice(0, lineCount).join('\n');
     } else {
       headerText.textContent = 'люблю тебя ❤️';
       termTitle.textContent = 'heart.py — love()';
       var hElapsed = elapsed - 10.5;
       var hCount = Math.min(heartCodeLines.length, Math.max(1, Math.floor(hElapsed * 1.6) + 1));
-      termBody.innerHTML = heartCodeLines.slice(0, hCount).join('
-');
+      termBody.innerHTML = heartCodeLines.slice(0, hCount).join('\n');
     }
 
     var rotY = elapsed * 0.65;
@@ -390,7 +382,6 @@
 
     var drawList = [];
 
-    // Отрисовка розы (пока morph < 1)
     if (morph < 1) {
       var roseAlpha = 1 - morph;
       var roseScale = scaleBase * (1 + morph * 0.35);
@@ -423,7 +414,6 @@
       }
     }
 
-    // Отрисовка сердца (когда morph > 0)
     var pulse = 1 + 0.075 * Math.sin(elapsed * 4.4);
     if (morph > 0) {
       var heartAlpha = morph;
@@ -474,4 +464,3 @@
 </script>
 </body>
 </html>
-
