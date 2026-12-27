@@ -3,356 +3,475 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Для тебя 🌸</title>
+<title>Для тебя</title>
 <style>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%;
     height: 100%;
-    overflow: hidden;
-    background: #090103;
-    background: radial-gradient(circle at 50% 42%, #2f0713 0%, #110206 58%, #050102 100%);
+    background: radial-gradient(circle at 50% 42%, #240c16 0%, #0d070c 68%, #070407 100%);
     color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
   }
-
   .app {
-    position: fixed;
-    inset: 0;
+    position: relative;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    align-items: center;
-    padding: 14px 8px 14px;
+    padding: 16px 14px 18px;
   }
-
-  /* Ambient glowing particles */
-  .bokeh {
+  .bg-glow {
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 95, 130, 0.55) 0%, rgba(255, 40, 85, 0) 70%);
+    filter: blur(18px);
+    opacity: 0.45;
     pointer-events: none;
-    animation: floatBokeh 8s ease-in-out infinite alternate;
+    animation: floatGlow 6s ease-in-out infinite alternate;
   }
-
-  @keyframes floatBokeh {
-    0% { transform: translateY(0px) scale(0.9); opacity: 0.25; }
-    100% { transform: translateY(-32px) scale(1.2); opacity: 0.7; }
+  .g1 { width: 90px; height: 90px; background: #ff2e63; top: 14%; left: 10%; }
+  .g2 { width: 110px; height: 110px; background: #ff4d80; top: 24%; right: 8%; animation-delay: 1.5s; }
+  .g3 { width: 80px; height: 80px; background: #d61c4e; bottom: 34%; left: 14%; animation-delay: 2.5s; }
+  @keyframes floatGlow {
+    0% { transform: translateY(0) scale(1); opacity: 0.35; }
+    100% { transform: translateY(-14px) scale(1.15); opacity: 0.6; }
   }
-
-  /* Top typewriter text */
-  .top-header {
-    margin-top: 1.5vh;
-    font-size: 25px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
-    color: #fff0f5;
-    text-shadow: 0 0 20px rgba(255, 75, 115, 0.6);
-    z-index: 10;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .cursor {
-    display: inline-block;
-    width: 2px;
-    height: 24px;
-    background-color: #ffe6ee;
-    margin-left: 3px;
-    animation: blink 0.85s step-end infinite;
-  }
-
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
-
-  /* Canvas wrapper - maximized for large 3D flower & heart */
-  .canvas-wrap {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .top-bar {
     position: relative;
     z-index: 5;
-    min-height: 0;
-    margin: -6px 0;
+    text-align: center;
+    padding-top: 6px;
   }
-
-  #scene {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
+  .header-text {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: #ffeaf0;
+    text-shadow: 0 0 14px rgba(255, 77, 128, 0.55);
+    min-height: 32px;
   }
-
-  /* Bottom Code Editor Window */
-  .editor-window {
-    width: 100%;
-    max-width: 420px;
-    background: rgba(17, 17, 22, 0.94);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 14px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
-    z-index: 10;
-    overflow: hidden;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
-    flex-shrink: 0;
-  }
-
-  .editor-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 13px;
-    background: #1a1a21;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  .dots {
-    display: flex;
-    gap: 6px;
-  }
-
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-  }
-  .dot.red { background: #ff5f56; }
-  .dot.yellow { background: #ffbd2e; }
-  .dot.green { background: #27c93f; }
-
-  .tab-title {
-    font-size: 12px;
-    color: #9da5b4;
-    margin-left: 8px;
-    flex: 1;
-  }
-
-  .close-btn {
-    color: #636d83;
-    font-size: 13px;
-  }
-
-  .code-body {
-    padding: 7px 10px;
-    font-size: 10.5px;
-    line-height: 1.48;
-    height: 118px;
-    overflow: hidden;
-  }
-
-  .code-line {
-    display: flex;
-    white-space: pre;
-    opacity: 0.92;
-  }
-
-  .code-line.active {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 4px;
-  }
-
-  .ln {
-    width: 22px;
-    color: #525a6b;
-    text-align: right;
-    padding-right: 8px;
-    flex-shrink: 0;
-  }
-
-  .kw { color: #c678dd; }
-  .fn { color: #61afef; }
-  .num { color: #d19a66; }
-  .str { color: #98c379; }
-  .op { color: #56b6c2; }
-  .var { color: #e06c75; }
-  .txt { color: #abb2bf; }
-
   .replay-btn {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 4px;
+    right: 4px;
     background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #ffe6ee;
-    font-size: 12px;
-    padding: 6px 12px;
-    border-radius: 20px;
+    border: 1px solid rgba(255, 130, 165, 0.35);
+    color: #ffd6e2;
+    font-size: 13px;
+    padding: 5px 10px;
+    border-radius: 12px;
     cursor: pointer;
-    z-index: 25;
     display: none;
+    z-index: 10;
   }
-  .replay-btn.visible {
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+  canvas {
     display: block;
+    width: 100%;
+    height: 100%;
   }
+  .terminal {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    height: 132px;
+    background: rgba(15, 16, 22, 0.88);
+    border: 1px solid rgba(255, 110, 150, 0.22);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .term-head {
+    height: 28px;
+    background: rgba(28, 30, 38, 0.95);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .d-red { background: #ff5f56; }
+  .d-yel { background: #ffbd2e; }
+  .d-grn { background: #27c93f; }
+  .term-title {
+    margin-left: 6px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    color: #a9b1c6;
+  }
+  .term-body {
+    flex: 1;
+    padding: 8px 12px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #d8dee9;
+    overflow: hidden;
+    white-space: pre-wrap;
+  }
+  .kw { color: #ff79c6; }
+  .fn { color: #8be9fd; }
+  .str { color: #f1fa8c; }
+  .cm { color: #6272a4; }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="bokeh" style="top:14%; left:10%; width:22px; height:22px;"></div>
-  <div class="bokeh" style="top:24%; left:86%; width:15px; height:15px; animation-delay:-2s;"></div>
-  <div class="bokeh" style="top:56%; left:7%; width:26px; height:26px; animation-delay:-4s;"></div>
-  <div class="bokeh" style="top:45%; left:90%; width:18px; height:18px; animation-delay:-1s;"></div>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <div class="bg-glow g3"></div>
 
-  <button class="replay-btn" id="replayBtn" type="button">↻ заново</button>
-
-  <div class="top-header">
-    <span id="typeText">для тебя:</span><span class="cursor"></span>
+  <div class="top-bar">
+    <div class="header-text" id="headerText">для тебя:</div>
+    <button class="replay-btn" id="replayBtn">↻ заново</button>
   </div>
 
   <div class="canvas-wrap" id="canvasWrap">
-    <canvas id="scene"></canvas>
+    <canvas id="scene" width="360" height="440"></canvas>
   </div>
 
-  <div class="editor-window">
-    <div class="editor-bar">
-      <div class="dots">
-        <span class="dot red"></span>
-        <span class="dot yellow"></span>
-        <span class="dot green"></span>
-      </div>
-      <div class="tab-title" id="tabTitle">bloom.py — main()</div>
-      <div class="close-btn">✕</div>
+  <div class="terminal">
+    <div class="term-head">
+      <span class="dot d-red"></span>
+      <span class="dot d-yel"></span>
+      <span class="dot d-grn"></span>
+      <span class="term-title" id="termTitle">bloom.py — main()</span>
     </div>
-    <div class="code-body" id="codeContainer"></div>
+    <div class="term-body" id="termBody">import math, time</div>
   </div>
 </div>
 
 <script>
 (function() {
-  var ROSE_CODE = [
-    { n: 4,  html: '<span class="var">LAYERS</span> <span class="op">=</span> [(<span class="num">4</span>, <span class="num">.34</span>), (<span class="num">5</span>, <span class="num">.48</span>), (<span class="num">6</span>, <span class="num">.63</span>), (<span class="num">7</span>, <span class="num">.78</span>), (<span class="num">8</span>, <span class="num">.94</span>), (<span class="num">9</span>, <span class="num">1.1</span>)]' },
-    { n: 5,  html: '' },
-    { n: 6,  html: '<span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):' },
-    { n: 7,  html: '    k, length <span class="op">=</span> <span class="var">LAYERS</span>[layer]' },
-    { n: 8,  html: '    phi <span class="op">=</span> <span class="num">2</span> <span class="op">*</span> math.pi <span class="op">*</span> i <span class="op">/</span> k <span class="op">+</span> layer <span class="op">*</span> <span class="num">0.12</span>' },
-    { n: 9,  html: '    tilt <span class="op">=</span> <span class="fn">mix</span>(<span class="num">0.08</span>, <span class="num">0.32</span> <span class="op">+</span> layer <span class="op">*</span> <span class="num">0.20</span>, <span class="fn">ease</span>(bloom))' },
-    { n: 10, html: '    a <span class="op">=</span> tilt <span class="op">+</span> <span class="fn">curl</span>(layer, bloom) <span class="op">*</span> u <span class="op">*</span> u' },
-    { n: 11, html: '    width <span class="op">=</span> length <span class="op">*</span> math.<span class="fn">sin</span>(math.pi <span class="op">*</span> u) <span class="op">**</span> <span class="num">0.72</span>' },
-    { n: 12, html: '    <span class="kw">return</span> <span class="fn">rotate</span>(phi, <span class="fn">along</span>(u <span class="op">*</span> length, a), v <span class="op">*</span> width)' },
-    { n: 13, html: '' },
-    { n: 14, html: '<span class="kw">def</span> <span class="fn">shade</span>(normal, light<span class="op">=</span>(<span class="op">-</span><span class="num">0.45</span>, <span class="op">-</span><span class="num">0.70</span>, <span class="num">0.55</span>)):' },
-    { n: 15, html: '    diffuse <span class="op">=</span> <span class="fn">max</span>(<span class="num">0.0</span>, <span class="fn">dot</span>(normal, light))' },
-    { n: 16, html: '    rim <span class="op">=</span> (<span class="num">1</span> <span class="op">-</span> <span class="fn">abs</span>(normal.y)) <span class="op">**</span> <span class="num">2</span> <span class="op">*</span> <span class="num">0.42</span>' },
-    { n: 17, html: '    <span class="kw">return</span> <span class="num">0.12</span> <span class="op">+</span> <span class="num">0.78</span> <span class="op">*</span> diffuse <span class="op">+</span> rim' },
-    { n: 18, html: '' },
-    { n: 19, html: '<span class="kw">def</span> <span class="fn">render</span>(screen, t):' },
-    { n: 20, html: '    bloom <span class="op">=</span> <span class="fn">ease</span>(t <span class="op">/</span> <span class="num">6.5</span>)' },
-    { n: 21, html: '    zbuf <span class="op">=</span> [[math.inf] <span class="op">*</span> screen.cols <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(screen.rows)]' },
-    { n: 22, html: '    <span class="kw">for</span> layer, (k, _) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">LAYERS</span>):' },
-    { n: 23, html: '        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(k):' },
-    { n: 24, html: '            <span class="kw">for</span> u, v <span class="kw">in</span> <span class="fn">grid</span>(<span class="num">16</span>, <span class="num">13</span>):' },
-    { n: 25, html: '                p, n <span class="op">=</span> <span class="fn">petal</span>(layer, i, u, v, bloom), normal' },
-    { n: 26, html: '                x, y, depth <span class="op">=</span> <span class="fn">project</span>(p, yaw<span class="op">=</span>t <span class="op">*</span> <span class="num">0.55</span>)' },
-    { n: 27, html: '                <span class="kw">if</span> depth <span class="op"><</span> zbuf[y][x]:' }
-  ];
-
-  var HEART_CODE = [
-    { n: 28, html: '' },
-    { n: 29, html: '<span class="kw">def</span> <span class="fn">morph_to_heart</span>(particles, progress):' },
-    { n: 30, html: '    pulse <span class="op">=</span> <span class="num">1.0</span> <span class="op">+</span> <span class="num">0.08</span> <span class="op">*</span> math.<span class="fn">sin</span>(time <span class="op">*</span> <span class="num">3.8</span>)' },
-    { n: 31, html: '    <span class="kw">for</span> pt <span class="kw">in</span> particles:' },
-    { n: 32, html: '        hx <span class="op">=</span> <span class="num">16</span> <span class="op">*</span> math.<span class="fn">sin</span>(pt.theta) <span class="op">**</span> <span class="num">3</span>' },
-    { n: 33, html: '        hy <span class="op">=</span> <span class="num">13</span><span class="op">*</span><span class="fn">cos</span>(t) <span class="op">-</span> <span class="num">5</span><span class="op">*</span><span class="fn">cos</span>(<span class="num">2</span>*t) <span class="op">-</span> <span class="num">2</span><span class="op">*</span><span class="fn">cos</span>(<span class="num">3</span>*t)' },
-    { n: 34, html: '        pt.pos <span class="op">=</span> <span class="fn">lerp</span>(pt.rose, (hx, hy) <span class="op">*</span> pulse, progress)' },
-    { n: 35, html: '    <span class="fn">draw_caption</span>(<span class="str">"люблю тебя ❤️"</span>)' }
-  ];
-
-  var ALL_CODE = ROSE_CODE.concat(HEART_CODE);
-  var codeContainer = document.getElementById('codeContainer');
-  var tabTitle = document.getElementById('tabTitle');
-  var lastCodeIdx = -1;
-
-  function updateCodeView(offsetIndex, isHeartPhase) {
-    var visibleCount = 6;
-    var start = Math.max(0, Math.min(offsetIndex, ALL_CODE.length - visibleCount));
-    if (start === lastCodeIdx) return;
-    lastCodeIdx = start;
-
-    tabTitle.textContent = isHeartPhase ? 'heart.py — love()' : 'bloom.py — main()';
-    var html = '';
-    for (var i = start; i < start + visibleCount; i++) {
-      var line = ALL_CODE[i];
-      var isActive = (i === start + 2);
-      html += '<div class="code-line' + (isActive ? ' active' : '') + '">' +
-              '<span class="ln">' + line.n + '</span>' +
-              '<span class="txt">' + line.html + '</span>' +
-              '</div>';
-    }
-    codeContainer.innerHTML = html;
-  }
-
   var canvas = document.getElementById('scene');
   var wrap = document.getElementById('canvasWrap');
   var ctx = canvas.getContext('2d');
+  var headerText = document.getElementById('headerText');
+  var termTitle = document.getElementById('termTitle');
+  var termBody = document.getElementById('termBody');
+  var replayBtn = document.getElementById('replayBtn');
 
-  // Expanded high-density ASCII grid for larger, deeper 3D rendering
-  var COLS = 66;
-  var ROWS = 48;
-  var CELL_W = 5.5;
-  var CELL_H = 7.6;
+  var W = 360;
+  var H = 440;
 
-  function resizeCanvas() {
+  function resize() {
     var rect = wrap.getBoundingClientRect();
-    var availW = Math.max(260, Math.min(rect.width || window.innerWidth, 430));
-    var availH = Math.max(240, Math.min(rect.height || (window.innerHeight * 0.56), 440));
-
-    CELL_W = availW / COLS;
-    CELL_H = availH / ROWS;
-    if (CELL_H > CELL_W * 1.38) {
-      CELL_H = CELL_W * 1.38;
-    } else {
-      CELL_W = CELL_H / 1.38;
+    var nw = Math.floor(rect.width || window.innerWidth || 360);
+    var nh = Math.floor(rect.height || (window.innerHeight - 200) || 440);
+    if (nw > 40 && nh > 40) {
+      W = nw;
+      H = nh;
+      canvas.width = W;
+      canvas.height = H;
     }
-
-    var w = Math.floor(COLS * CELL_W);
-    var h = Math.floor(ROWS * CELL_H);
-    canvas.width = w;
-    canvas.height = h;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-
-    ctx.font = 'bold ' + Math.max(7, Math.floor(CELL_H * 0.98)) + 'px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
   }
+  resize();
+  window.addEventListener('resize', resize);
 
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
-
-  var CHARS = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@'];
-
-  function easeOutCubic(x) {
-    var c = Math.max(0, Math.min(1, x));
-    return 1 - Math.pow(1 - c, 3);
-  }
-
-  function easeInOutCubic(x) {
-    var c = Math.max(0, Math.min(1, x));
-    return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
-  }
-
-  function mix(a, b, t) {
-    return a + (b - a) * t;
-  }
-
-  // 6 lush layers of petals (39 petals total) for deep volumetric 3D rose
-  var LAYERS = [
-    [4, 0.34],
-    [5, 0.48],
-    [6, 0.63],
-    [7, 0.78],
-    [8, 0.94],
-    [9, 1.10]
+  var roseCodeLines = [
+    '<span class="kw">import</span> math, time',
+    '<span class="kw">def</span> <span class="fn">bloom_rose</span>(petals=<span class="str">39</span>):',
+    '    <span class="cm"># 3D ASCII projection matrix</span>',
+    '    <span class="kw">for</span> layer <span class="kw">in</span> range(<span class="str">6</span>):',
+    '        angle = layer * <span class="str">0.618</span> * math.pi',
+    '        open_factor = min(<span class="str">1.0</span>, t / <span class="str">6.5</span>)',
+    '        render_ascii_depth(layer, open_factor)',
+    '    <span class="kw">return</span> <span class="str">"для тебя 🌸"</span>'
   ];
 
-  var SAMPLES = [];
+  var heartCodeLines = [
+    '<span class="kw">def</span> <span class="fn">morph_to_heart</span>(particles):',
+    '    <span class="cm"># parametric 3D heart surface</span>',
+    '    x = <span class="str">16</span> * math.sin(u) ** <span class="str">3</span>',
+    '    y = <span class="str">13</span>*cos(u) - <span class="str">5</span>*cos(<span class="str">2</span>*u) - <span class="str">2</span>*cos(<span class="str">3</span>*u)',
+    '    pulse = <span class="str">1.0</span> + <span class="str">0.08</span> * math.sin(t * <span class="str">4.2</span>)',
+    '    draw_text_inside(<span class="str">"ЛЮБЛЮ ТЕБЯ"</span>)',
+    '    <span class="kw">return</span> <span class="str">"❤️"</span>'
+  ];
+
+  // Генерация 3D точек розы (39 лепестков, 6 ярусов)
+  var rosePts = [];
+  var layers = [
+    { count: 4, rBase: 0.16, hBase: 0.42, tiltMax: 0.35, color: '#ff85a2' },
+    { count: 5, rBase: 0.28, hBase: 0.36, tiltMax: 0.58, color: '#ff5c8a' },
+    { count: 6, rBase: 0.42, hBase: 0.28, tiltMax: 0.82, color: '#ff3366' },
+    { count: 7, rBase: 0.58, hBase: 0.18, tiltMax: 1.05, color: '#e6194b' },
+    { count: 8, rBase: 0.74, hBase: 0.08, tiltMax: 1.25, color: '#c9103c' },
+    { count: 9, rBase: 0.90, hBase: -0.02, tiltMax: 1.42, color: '#9e082b' }
+  ];
+
+  var charsRose = ['.', ':', '*', '+', '#', '@'];
+  for (var l = 0; l < layers.length; l++) {
+    var L = layers[l];
+    for (var p = 0; p < L.count; p++) {
+      var basePhi = (p / L.count) * Math.PI * 2 + l * 0.52;
+      for (var u = 0; u <= 7; u++) {
+        var un = u / 7;
+        for (var v = -4; v <= 4; v++) {
+          var vn = v / 4;
+          var widthFactor = Math.sin(un * Math.PI) * (0.45 + 0.35 * (l / 5));
+          var localPhi = basePhi + vn * widthFactor * 0.75;
+          var r = L.rBase * (0.35 + 0.75 * un);
+          var cup = (1 - vn * vn) * 0.16 * Math.sin(un * Math.PI);
+          var y = L.hBase + (un - 0.5) * 0.55;
+          var chIdx = Math.min(charsRose.length - 1, Math.floor(un * 4 + (1 - Math.abs(vn)) * 2));
+          rosePts.push({
+            layer: l,
+            phi: localPhi,
+            r: r + cup,
+            y: y,
+            un: un,
+            tiltMax: L.tiltMax,
+            color: L.color,
+            ch: charsRose[chIdx]
+          });
+        }
+      }
+    }
+  }
+  // Стебель и листья
+  for (var s = 0; s < 26; s++) {
+    var sn = s / 25;
+    rosePts.push({
+      isStem: true,
+      x: Math.sin(sn * 2.2) * 0.06,
+      y: -0.25 - sn * 0.85,
+      z: Math.cos(sn * 2.2) * 0.06,
+      color: '#2ec46b',
+      ch: '|'
+    });
+  }
+
+  // Генерация 3D точек сердца
+  var heartPts = [];
+  var charsHeart = ['*', '+', '#', '@', '♥'];
+  for (var i = 0; i < 42; i++) {
+    var tVal = (i / 42) * Math.PI * 2;
+    var hx = 16 * Math.pow(Math.sin(tVal), 3);
+    var hy = 13 * Math.cos(tVal) - 5 * Math.cos(2 * tVal) - 2 * Math.cos(3 * tVal) - Math.cos(4 * tVal);
+    hx /= 16.5;
+    hy /= 16.5;
+    for (var sLayer = 0; sLayer <= 6; sLayer++) {
+      var scale = 0.25 + (sLayer / 6) * 0.75;
+      var zDepth = Math.sqrt(Math.max(0, 1 - scale * scale)) * 0.48;
+      var signs = sLayer === 6 ? [0] : [-1, 1];
+      for (var sg = 0; sg < signs.length; sg++) {
+        var z = zDepth * signs[sg];
+        var cIdx = Math.min(charsHeart.length - 1, Math.floor((1 - scale) * 3 + Math.abs(z) * 3));
+        heartPts.push({
+          x: hx * scale,
+          y: hy * scale + 0.12,
+          z: z,
+          ch: charsHeart[cIdx],
+          color: scale > 0.88 ? '#ff2a6d' : (scale > 0.6 ? '#ff5c8a' : '#ff9ebb')
+        });
+      }
+    }
+  }
+
+  // Пиксельная матрица для надписи "ЛЮБЛЮ ТЕБЯ"
+  var fontMap = {
+    'Л': ['00111','01001','01001','01001','10001'],
+    'Ю': ['10010','10101','11101','10101','10010'],
+    'Б': ['11110','10000','11110','10001','11110'],
+    'Т': ['11111','00100','00100','00100','00100'],
+    'Е': ['11111','10000','11110','10000','11111'],
+    'Я': ['01111','10001','01111','00101','10001']
+  };
+
+  function drawLoveText(alpha, pulse) {
+    if (alpha <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var words = ['ЛЮБЛЮ', 'ТЕБЯ'];
+    var baseScale = Math.min(W, H) / 360;
+    var pxSize = Math.max(2.6, 3.3 * baseScale * pulse);
+    var gap = pxSize * 0.35;
+    var charStep = 5 * (pxSize + gap) + pxSize * 1.6;
+
+    for (var wIdx = 0; wIdx < words.length; wIdx++) {
+      var word = words[wIdx];
+      var totalW = word.length * charStep - pxSize * 1.6;
+      var startX = W / 2 - totalW / 2;
+      var startY = H / 2 - 22 * baseScale + wIdx * (6.8 * (pxSize + gap));
+
+      for (var c = 0; c < word.length; c++) {
+        var grid = fontMap[word[c]];
+        if (!grid) continue;
+        for (var r = 0; r < 5; r++) {
+          for (var col = 0; col < 5; col++) {
+            if (grid[r][col] === '1') {
+              var x = startX + c * charStep + col * (pxSize + gap);
+              var y = startY + r * (pxSize + gap);
+              ctx.fillStyle = '#ffffff';
+              ctx.shadowColor = '#ff2a6d';
+              ctx.shadowBlur = 8;
+              ctx.fillRect(x, y, pxSize, pxSize);
+            }
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  var startTime = Date.now();
+  var finished = false;
+
+  function resetAnimation() {
+    startTime = Date.now();
+    finished = false;
+    replayBtn.style.display = 'none';
+    headerText.textContent = 'для тебя:';
+    termTitle.textContent = 'bloom.py — main()';
+  }
+  replayBtn.addEventListener('click', resetAnimation);
+
+  function render() {
+    if (W <= 40 || H <= 40) resize();
+    var elapsed = (Date.now() - startTime) / 1000;
+
+    ctx.clearRect(0, 0, W, H);
+    var cx = W / 2;
+    var cy = H * 0.48;
+    var scaleBase = Math.min(W, H) * 0.43;
+
+    // Фаза 1: 0..9.5 сек — распускающаяся роза
+    // Фаза 2: 9.5..11.5 сек — плавный переход в сердце
+    // Фаза 3: 11.5+ сек — пульсирующее сердце и надпись "ЛЮБЛЮ ТЕБЯ"
+    var morph = 0;
+    if (elapsed > 9.5) {
+      morph = Math.min(1, (elapsed - 9.5) / 2.0);
+    }
+
+    if (elapsed >= 11.5 && !finished) {
+      finished = true;
+      replayBtn.style.display = 'block';
+    }
+
+    if (morph < 0.5) {
+      headerText.textContent = 'для тебя:';
+      termTitle.textContent = 'bloom.py — main()';
+      var lineCount = Math.min(roseCodeLines.length, Math.floor(elapsed * 1.4) + 1);
+      termBody.innerHTML = roseCodeLines.slice(0, lineCount).join('
+');
+    } else {
+      headerText.textContent = 'люблю тебя ❤️';
+      termTitle.textContent = 'heart.py — love()';
+      var hElapsed = elapsed - 10.5;
+      var hCount = Math.min(heartCodeLines.length, Math.max(1, Math.floor(hElapsed * 1.6) + 1));
+      termBody.innerHTML = heartCodeLines.slice(0, hCount).join('
+');
+    }
+
+    var rotY = elapsed * 0.65;
+    var cosY = Math.cos(rotY);
+    var sinY = Math.sin(rotY);
+    var bloom = Math.min(1, elapsed / 6.5);
+    bloom = 1 - Math.pow(1 - bloom, 2.2);
+
+    var drawList = [];
+
+    // Отрисовка розы (пока morph < 1)
+    if (morph < 1) {
+      var roseAlpha = 1 - morph;
+      var roseScale = scaleBase * (1 + morph * 0.35);
+      for (var i = 0; i < rosePts.length; i++) {
+        var pt = rosePts[i];
+        var x3, y3, z3;
+        if (pt.isStem) {
+          x3 = pt.x;
+          y3 = pt.y;
+          z3 = pt.z;
+        } else {
+          var openAngle = bloom * pt.tiltMax * pt.un;
+          var rCur = pt.r * (0.38 + 0.62 * bloom) + Math.sin(openAngle) * 0.36;
+          y3 = pt.y - (1 - Math.cos(openAngle)) * 0.32;
+          x3 = Math.cos(pt.phi) * rCur;
+          z3 = Math.sin(pt.phi) * rCur;
+        }
+        var rx = x3 * cosY - z3 * sinY;
+        var rz = x3 * sinY + z3 * cosY;
+        var persp = 2.4 / (2.4 - rz);
+        drawList.push({
+          sx: cx + rx * roseScale * persp,
+          sy: cy - y3 * roseScale * persp,
+          z: rz,
+          size: Math.max(9, 12.5 * persp),
+          color: pt.color,
+          ch: pt.ch,
+          alpha: roseAlpha * (0.55 + 0.45 * ((rz + 1) / 2))
+        });
+      }
+    }
+
+    // Отрисовка сердца (когда morph > 0)
+    var pulse = 1 + 0.075 * Math.sin(elapsed * 4.4);
+    if (morph > 0) {
+      var heartAlpha = morph;
+      var heartScale = scaleBase * 1.15 * pulse * (0.75 + 0.25 * morph);
+      var hRot = Math.sin(elapsed * 0.9) * 0.35;
+      var hCos = Math.cos(hRot);
+      var hSin = Math.sin(hRot);
+
+      for (var j = 0; j < heartPts.length; j++) {
+        var hp = heartPts[j];
+        var hx3 = hp.x * hCos - hp.z * hSin;
+        var hz3 = hp.x * hSin + hp.z * hCos;
+        var hPersp = 2.5 / (2.5 - hz3);
+        drawList.push({
+          sx: cx + hx3 * heartScale * hPersp,
+          sy: cy - hp.y * heartScale * hPersp,
+          z: hz3,
+          size: Math.max(10, 14 * hPersp),
+          color: hp.color,
+          ch: hp.ch,
+          alpha: heartAlpha * (0.55 + 0.45 * ((hz3 + 0.6) / 1.2))
+        });
+      }
+    }
+
+    drawList.sort(function(a, b) { return a.z - b.z; });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var k = 0; k < drawList.length; k++) {
+      var item = drawList[k];
+      ctx.globalAlpha = Math.max(0.05, Math.min(1, item.alpha));
+      ctx.fillStyle = item.color;
+      ctx.font = 'bold ' + Math.round(item.size) + 'px monospace';
+      ctx.fillText(item.ch, item.sx, item.sy);
+    }
+    ctx.globalAlpha = 1;
+
+    if (morph > 0.35) {
+      var textAlpha = Math.min(1, (morph - 0.35) / 0.65);
+      drawLoveText(textAlpha, pulse);
+    }
+  }
+
+  render();
+  setInterval(render, 40);
+})();
+</script>
+</body>
+</html>
+
